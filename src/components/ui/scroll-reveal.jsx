@@ -8,7 +8,6 @@ const ScrollReveal = ({
   children,
   scrollContainerRef,
   enableBlur = true,
-  baseOpacity = 0.1,
   baseRotation = 3,
   blurStrength = 4,
   containerClassName = "",
@@ -61,12 +60,14 @@ const ScrollReveal = ({
 
       const wordElements = el.querySelectorAll('.word');
 
+      // Words stay fully opaque so the text always keeps its colour contrast
+      // (WCAG 1.4.3); the reveal comes from a small lift plus the optional blur.
       gsap.fromTo(
         wordElements,
-        { opacity: baseOpacity, willChange: 'opacity' },
+        { y: 8 },
         {
           ease: 'none',
-          opacity: 1,
+          y: 0,
           stagger: 0.05,
           scrollTrigger: {
             trigger: el,
@@ -99,7 +100,7 @@ const ScrollReveal = ({
     }, el);
 
     return () => ctx.revert();
-  }, [scrollContainerRef, enableBlur, baseRotation, baseOpacity, rotationEnd, wordAnimationEnd, blurStrength]);
+  }, [scrollContainerRef, enableBlur, baseRotation, rotationEnd, wordAnimationEnd, blurStrength]);
 
   return (
     <div ref={containerRef} className={`my-5 ${containerClassName}`}>

@@ -10,7 +10,6 @@ export default function LoveStory() {
       content: (
         <div>
           <ScrollReveal 
-            baseOpacity={0.1}
             enableBlur={true}
             baseRotation={5}
             blurStrength={15}
@@ -141,7 +140,7 @@ export default function LoveStory() {
   ];
 
   return (
-    <section className="py-20 primary-bg px-48">
+    <section className="py-20 primary-bg px-4 md:px-12 lg:px-48">
       <div className="max-w-7xl mx-auto">
         <Timeline data={timelineData} />
       </div>

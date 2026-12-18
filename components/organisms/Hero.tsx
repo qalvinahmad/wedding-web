@@ -206,11 +206,11 @@ export default function Hero({ guestData = null }: HeroProps) {
               transition={{ duration: 0.8, delay: 0.8 }}
             >
               <div className="flex items-center justify-center mb-4">
-                <div className="h-px bg-gradient-to-r from-transparent via-[#C49A6C] to-transparent w-32" />
+                <div className="h-px bg-gradient-to-r from-transparent via-[#C49A6C] to-transparent w-10 sm:w-32 shrink-0" />
                 <span className="font-cormorant text-[#C49A6C] mx-4 text-sm tracking-[0.3em] uppercase">
                   Wedding Invitation
                 </span>
-                <div className="h-px bg-gradient-to-r from-transparent via-[#C49A6C] to-transparent w-32" />
+                <div className="h-px bg-gradient-to-r from-transparent via-[#C49A6C] to-transparent w-10 sm:w-32 shrink-0" />
               </div>
 
             </motion.div>
@@ -224,7 +224,7 @@ export default function Hero({ guestData = null }: HeroProps) {
             >
               <BlurText 
                 text="Nafa & Ali"
-                className="font-lucy-rose text-5xl sm:text-6xl md:text-8xl font-normal text-white drop-shadow-2xl tracking-wide"
+                className="justify-center font-lucy-rose text-5xl sm:text-6xl md:text-8xl font-normal text-white drop-shadow-2xl tracking-wide"
                 delay={150}
                 animateBy="words"
                 direction="top" animationFrom={undefined} animationTo={undefined} onAnimationComplete={undefined}              />
@@ -260,7 +260,7 @@ export default function Hero({ guestData = null }: HeroProps) {
             >
               <BlurText 
                 text="Sunday, July 27th, 2025"
-                className="font-cormorant text-white/90 text-xl md:text-2xl font-light tracking-wider mb-4"
+                className="justify-center font-cormorant text-white/90 text-xl md:text-2xl font-light tracking-wider mb-4"
                 delay={200}
                 animateBy="words"
                 direction="top" animationFrom={undefined} animationTo={undefined} onAnimationComplete={undefined}              />
@@ -295,14 +295,14 @@ export default function Hero({ guestData = null }: HeroProps) {
                       </p>
                       <BlurText 
                         text={getPersonalizedGreeting()}
-                        className="font-lucy-rose text-gray-800 text-xl md:text-2xl font-normal mb-2"
+                        className="justify-center font-lucy-rose text-gray-800 text-xl md:text-2xl font-normal mb-2"
                         delay={3000}
                         animateBy="words"
                         direction="top" animationFrom={undefined} animationTo={undefined} onAnimationComplete={undefined}                      />
                       {guestData && guestData.address && (
                         <BlurText 
                           text={getGuestAddress()}
-                          className="font-cormorant text-gray-600 text-sm md:text-base"
+                          className="justify-center font-cormorant text-gray-600 text-sm md:text-base"
                           delay={3500}
                           animateBy="words"
                           direction="top" animationFrom={undefined} animationTo={undefined} onAnimationComplete={undefined}                        />

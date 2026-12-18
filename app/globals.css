@@ -12,10 +12,9 @@
   --champagne-color: #F8F5F2;
   --rose-gold-color: #C49A6C;
   
-  /* Font Variables */
-  --font-lucy-rose: 'Lucy Rose', serif;
-  --font-cormorant: 'Cormorant Garamond', serif;
-  --font-poppins: 'Poppins', sans-serif;
+  /* Font variables (--font-lucy-rose, --font-cormorant, --font-poppins) come from
+     next/font in app/layout.tsx; redefining them here would point at family names
+     that next/font has renamed, so the custom fonts would never apply. */
   
   /* Typography Scale */
   --font-xs: 0.75rem;
