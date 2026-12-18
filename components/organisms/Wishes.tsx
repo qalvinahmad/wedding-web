@@ -1,13 +1,8 @@
 'use client'
 import { Heading2 } from '@/components/atoms/Typography'
 import { AnimatedTestimonials } from '@/src/components/ui/animated-testimonials'
-import { useState } from 'react'
 
 export default function Wishes() {
-  const [wish, setWish] = useState('')
-  const [name, setName] = useState('')
-  const [showForm, setShowForm] = useState(false)
-
   // Wedding wishes testimonials
   const weddingWishes = [
     {
@@ -42,18 +37,8 @@ export default function Wishes() {
     },
   ];
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    // Handle wish submission here
-    console.log('Wish submitted:', { name, wish })
-    setWish('')
-    setName('')
-    setShowForm(false)
-    alert('Terima kasih atas ucapan dan doanya! ❤️')
-  }
-
   return (
-    <section className="py-20 primary-bg px-48">
+    <section className="py-20 primary-bg px-4 md:px-12 lg:px-48">
       <div className="max-w-7xl mx-auto">
         <div className="text-center mb-12">
           <Heading2 className="mb-8 tertiary-color font-lucy-rose">

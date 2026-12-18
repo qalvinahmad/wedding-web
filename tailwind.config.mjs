@@ -1,5 +1,7 @@
+import tailwindcssAnimate from "tailwindcss-animate";
+
 /** @type {import('tailwindcss').Config} */
-module.exports = {
+const config = {
   content: [
     './pages/**/*.{js,jsx,ts,tsx}',
     './components/**/*.{js,jsx,ts,tsx}',
@@ -19,6 +21,10 @@ module.exports = {
         tertiary: "#a48e98",
       },
       keyframes: {
+        "hero-particle": {
+          "0%, 100%": { transform: "translateY(-20px) scale(0.8)", opacity: "0.6" },
+          "50%": { transform: "translateY(-40px) scale(1.2)", opacity: "1" },
+        },
         "accordion-down": {
           from: { height: 0 },
           to: { height: "var(--radix-accordion-content-height)" },
@@ -29,10 +35,13 @@ module.exports = {
         },
       },
       animation: {
+        "hero-particle": "hero-particle 3s ease-in-out infinite",
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
       },
     },
   },
-  plugins: [require("tailwindcss-animate")],
-}
+  plugins: [tailwindcssAnimate],
+};
+
+export default config;

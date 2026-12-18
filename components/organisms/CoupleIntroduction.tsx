@@ -2,11 +2,9 @@
 
 import { Heading2 } from '@/components/atoms/Typography'
 import { motion } from 'framer-motion'
-import { useState } from 'react'
+import Image from 'next/image'
 
 export default function CoupleIntroduction() {
-  const [hoveredCard, setHoveredCard] = useState<string | null>(null)
-
   return (
     <section className="py-32 relative overflow-hidden">
       {/* Elegant Background */}
@@ -52,8 +50,6 @@ export default function CoupleIntroduction() {
             whileInView={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.8, delay: 0.2 }}
             viewport={{ once: true }}
-            onMouseEnter={() => setHoveredCard('bride')}
-            onMouseLeave={() => setHoveredCard(null)}
           >
             <div className="bg-white/90 backdrop-blur-md rounded-3xl p-8 lg:p-12 shadow-2xl border border-white/50 hover:shadow-3xl transition-all duration-500 relative overflow-hidden">
               {/* Decorative Elements */}
@@ -73,10 +69,12 @@ export default function CoupleIntroduction() {
                     <div className="absolute -inset-2 bg-gradient-to-br from-white to-rose-50 rounded-full shadow-lg" />
                     
                     <div className="relative w-full h-full rounded-full overflow-hidden shadow-2xl border-4 border-white">
-                      <img 
+                      <Image
+                        fill
+                        sizes="(min-width: 1024px) 320px, 288px"
                         src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=500&h=500&fit=crop&crop=face" 
                         alt="Nafa" 
-                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                        className="object-cover transition-transform duration-700 group-hover:scale-110"
                       />
                     </div>
                     
@@ -103,7 +101,7 @@ export default function CoupleIntroduction() {
                   
                   <div className="bg-gradient-to-br from-rose-50 to-pink-50 rounded-2xl p-8 border border-rose-100">
                     <p className="font-cormorant text-xl text-[#5B4B49] mb-6 italic">
-                      "The most beautiful flower in our garden"
+                      &ldquo;The most beautiful flower in our garden&rdquo;
                     </p>
                     <div className="space-y-4">
                       <p className="font-cormorant text-lg text-gray-700">Putri tercinta dari</p>
@@ -154,8 +152,6 @@ export default function CoupleIntroduction() {
             whileInView={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.8, delay: 0.2 }}
             viewport={{ once: true }}
-            onMouseEnter={() => setHoveredCard('groom')}
-            onMouseLeave={() => setHoveredCard(null)}
           >
             <div className="bg-white/90 backdrop-blur-md rounded-3xl p-8 lg:p-12 shadow-2xl border border-white/50 hover:shadow-3xl transition-all duration-500 relative overflow-hidden">
               {/* Decorative Elements */}
@@ -175,10 +171,12 @@ export default function CoupleIntroduction() {
                     <div className="absolute -inset-2 bg-gradient-to-br from-white to-blue-50 rounded-full shadow-lg" />
                     
                     <div className="relative w-full h-full rounded-full overflow-hidden shadow-2xl border-4 border-white">
-                      <img 
+                      <Image
+                        fill
+                        sizes="(min-width: 1024px) 320px, 288px"
                         src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=500&h=500&fit=crop&crop=face" 
                         alt="Ali" 
-                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                        className="object-cover transition-transform duration-700 group-hover:scale-110"
                       />
                     </div>
                     
@@ -205,7 +203,7 @@ export default function CoupleIntroduction() {
                   
                   <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl p-8 border border-blue-100">
                     <p className="font-cormorant text-xl text-[#5B4B49] mb-6 italic">
-                      "A gentleman with a heart of gold"
+                      &ldquo;A gentleman with a heart of gold&rdquo;
                     </p>
                     <div className="space-y-4">
                       <p className="font-cormorant text-lg text-gray-700">Putra terkasih dari</p>

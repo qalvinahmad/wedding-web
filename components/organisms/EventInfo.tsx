@@ -2,10 +2,8 @@
 
 import { Heading2 } from '@/components/atoms/Typography'
 import { motion } from 'framer-motion'
-import { useState } from 'react'
 
 export default function EventInfo() {
-  const [hoveredEvent, setHoveredEvent] = useState<string | null>(null)
 
   const events = [
     {
@@ -68,8 +66,6 @@ export default function EventInfo() {
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: index * 0.2 }}
               viewport={{ once: true }}
-              onMouseEnter={() => setHoveredEvent(event.id)}
-              onMouseLeave={() => setHoveredEvent(null)}
             >
               <div className="bg-white rounded-3xl p-8 lg:p-10 shadow-xl border border-gray-100 hover:shadow-2xl transition-all duration-500 relative overflow-hidden h-full">
                 
@@ -127,11 +123,13 @@ export default function EventInfo() {
                   transition={{ duration: 0.6, delay: index * 0.2 + 0.5 }}
                   viewport={{ once: true }}
                 >
-                  <button 
-                  onClick={() => window.open('https://www.google.com/maps/place/Kantor+Urusan+Agama+(KUA)+Kecamatan+Banjarnegara/@-7.39499,109.6889541,17z/data=!3m1!4b1!4m6!3m5!1s0x2e7aa93d9f0921ef:0x2ea6ee151ed30e1a!8m2!3d-7.3949953!4d109.691529!16s%2Fg%2F11bc7qgcck?entry=ttu&g_ep=EgoyMDI1MDYzMC4wIKXMDSoASAFQAw%3D%3D')}
-                  className="bg-[#C49A6C] text-white font-poppins font-medium px-8 py-3 rounded-full shadow-lg hover:bg-[#B8885F] hover:shadow-xl transform hover:scale-105 active:scale-95 transition-all duration-300">
+                  <a
+                    href="https://www.google.com/maps/place/Kantor+Urusan+Agama+(KUA)+Kecamatan+Banjarnegara/@-7.39499,109.6889541,17z/data=!3m1!4b1!4m6!3m5!1s0x2e7aa93d9f0921ef:0x2ea6ee151ed30e1a!8m2!3d-7.3949953!4d109.691529!16s%2Fg%2F11bc7qgcck?entry=ttu&g_ep=EgoyMDI1MDYzMC4wIKXMDSoASAFQAw%3D%3D"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-block bg-[#C49A6C] text-white font-poppins font-medium px-8 py-3 rounded-full shadow-lg hover:bg-[#B8885F] hover:shadow-xl transform hover:scale-105 active:scale-95 transition-all duration-300">
                     Lihat Lokasi
-                  </button>
+                  </a>
                 </motion.div>
               </div>
             </motion.div>
@@ -148,7 +146,7 @@ export default function EventInfo() {
         >
           <div className="bg-white rounded-3xl p-8 shadow-xl border border-gray-100">
             <p className="font-cormorant text-xl text-[#5B4B49] leading-relaxed">
-              "Kehadiran dan doa restu Anda adalah kehormatan terbesar bagi kami"
+              &ldquo;Kehadiran dan doa restu Anda adalah kehormatan terbesar bagi kami&rdquo;
             </p>
             <div className="flex justify-center mt-6">
               <div className="w-12 h-1 bg-[#C49A6C] rounded-full" />

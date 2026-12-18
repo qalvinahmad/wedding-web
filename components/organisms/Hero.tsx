@@ -3,7 +3,10 @@
 import BlurText from "@/src/components/ui/blur-text";
 import confetti from "canvas-confetti";
 import { AnimatePresence, motion } from "framer-motion";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import Image from "next/image";
+import { useEffect, useMemo, useState } from "react";
+import heroBg from "@/public/images/hero-bg.jpg";
+import { getTimeLeft } from "@/lib/countdown";
 
 type GuestData = {
   name: string;
@@ -17,15 +20,6 @@ interface HeroProps {
 export default function Hero({ guestData = null }: HeroProps) {
   const [isInvitationOpen, setIsInvitationOpen] = useState(false);
   const [isClient, setIsClient] = useState(false);
-  const [timeLeft, setTimeLeft] = useState({
-    days: 0,
-    hours: 0,
-    minutes: 0,
-    seconds: 0
-  });
-
-  // Wedding date: 27 Juli 2025
-  const weddingDate = useMemo(() => new Date('2025-07-27T00:00:00'), []);
 
   // Generate deterministic particle positions
   const particlePositions = useMemo(() => {
@@ -40,36 +34,6 @@ export default function Hero({ guestData = null }: HeroProps) {
   useEffect(() => {
     setIsClient(true);
   }, []);
-
-  // Real-time countdown with useCallback to prevent infinite re-renders
-  const updateCountdown = useCallback(() => {
-    const now = new Date().getTime();
-    const distance = weddingDate.getTime() - now;
-
-    if (distance > 0) {
-      const days = Math.floor(distance / (1000 * 60 * 60 * 24));
-      const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-      const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-      const seconds = Math.floor((distance % (1000 * 60)) / 1000);
-
-      setTimeLeft({ days, hours, minutes, seconds });
-    } else {
-      // Wedding day has passed
-      setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0 });
-    }
-  }, [weddingDate]);
-
-  useEffect(() => {
-    if (!isClient) return;
-
-    // Update immediately
-    updateCountdown();
-    
-    // Update every second
-    const interval = setInterval(updateCountdown, 1000);
-    
-    return () => clearInterval(interval);
-  }, [isClient, updateCountdown]);
 
   useEffect(() => {
     if (!isClient) return;
@@ -108,7 +72,8 @@ export default function Hero({ guestData = null }: HeroProps) {
             scalar: scalar,
             gravity: 0.4,
             drift: 0.2,
-            ticks: 900 // 3 seconds duration (60fps * 3s = 180, increased for safety)
+            ticks: 300, // ~5 seconds at 60fps
+            disableForReducedMotion: true,
           });
         }, index * 150); // Stagger each burst by 150ms
       });
@@ -132,7 +97,8 @@ export default function Hero({ guestData = null }: HeroProps) {
         spread: 60,
         origin: { x: 0.15, y: 0.6 },
         colors: colors,
-        ticks: 300 // 3 seconds duration
+        ticks: 300, // ~5 seconds at 60fps
+        disableForReducedMotion: true,
       });
       
       // Right side burst
@@ -142,7 +108,8 @@ export default function Hero({ guestData = null }: HeroProps) {
         spread: 60,
         origin: { x: 0.85, y: 0.6 },
         colors: colors,
-        ticks: 300 // 3 seconds duration
+        ticks: 300, // ~5 seconds at 60fps
+        disableForReducedMotion: true,
       });
       
       // Center top burst
@@ -152,7 +119,8 @@ export default function Hero({ guestData = null }: HeroProps) {
         spread: 80,
         origin: { x: 0.5, y: 0.3 },
         colors: colors,
-        ticks: 300 // 3 seconds duration
+        ticks: 300, // ~5 seconds at 60fps
+        disableForReducedMotion: true,
       });
     };
 
@@ -165,8 +133,7 @@ export default function Hero({ guestData = null }: HeroProps) {
   };
 
   const getPersonalizedGreeting = () => {
-    if (!guestData) return "Distinguished Guests";
-    return guestData.name;
+    return guestData?.name || "Distinguished Guests";
   };
 
   const getGuestAddress = () => {
@@ -178,10 +145,19 @@ export default function Hero({ guestData = null }: HeroProps) {
     <section className="min-h-screen relative overflow-hidden">
       {/* Background with elegant overlay */}
       <div className="absolute inset-0">
-        <div 
-          className="absolute inset-0 bg-cover bg-center bg-fixed"
+        <Image
+          src={heroBg}
+          alt=""
+          fill
+          priority
+          placeholder="blur"
+          sizes="100vw"
+          className="object-cover object-center"
+        />
+        <div
+          className="absolute inset-0"
           style={{
-            backgroundImage: `linear-gradient(45deg, rgba(196, 154, 108, 0.1) 0%, rgba(248, 245, 242, 0.2) 100%), url("/images/hero-bg.jpg")`,
+            backgroundImage: "linear-gradient(45deg, rgba(196, 154, 108, 0.1) 0%, rgba(248, 245, 242, 0.2) 100%)",
           }}
         />
         <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/20 to-black/60" />
@@ -190,22 +166,14 @@ export default function Hero({ guestData = null }: HeroProps) {
         {isClient && (
           <div className="absolute inset-0 overflow-hidden">
             {particlePositions.map((particle, i) => (
-              <motion.div
+              <div
                 key={i}
-                className="absolute w-1 h-1 bg-gradient-to-r from-[#C49A6C] to-[#B8885F] rounded-full opacity-60"
+                className="absolute w-1 h-1 bg-gradient-to-r from-[#C49A6C] to-[#B8885F] rounded-full opacity-60 animate-hero-particle motion-reduce:animate-none"
                 style={{
                   left: `${particle.left}%`,
                   top: `${particle.top}%`,
-                }}
-                animate={{
-                  y: [-20, -40, -20],
-                  opacity: [0.6, 1, 0.6],
-                  scale: [0.8, 1.2, 0.8],
-                }}
-                transition={{
-                  duration: particle.duration,
-                  repeat: Infinity,
-                  delay: particle.delay,
+                  animationDelay: `${particle.delay}s`,
+                  animationDuration: `${particle.duration}s`,
                 }}
               />
             ))}
@@ -305,27 +273,7 @@ export default function Hero({ guestData = null }: HeroProps) {
                   animate={{ opacity: 1 }}
                   transition={{ delay: 2.5 }}
                 >
-                  {[
-                    { label: "Hari", value: timeLeft.days },
-                    { label: "Jam", value: timeLeft.hours },
-                    { label: "Menit", value: timeLeft.minutes },
-                    { label: "Detik", value: timeLeft.seconds }
-                  ].map((time, index) => (
-                    <motion.div 
-                      key={time.label}
-                      className="text-center"
-                      whileHover={{ scale: 1.05 }}
-                    >
-                      <div className="bg-white/10 backdrop-blur-sm border border-white/20 rounded-lg p-3 md:p-4 min-w-[60px] md:min-w-[80px]">
-                        <div className="font-lucy-rose text-2xl md:text-3xl text-white font-normal">
-                          {time.value.toString().padStart(2, '0')}
-                        </div>
-                        <div className="font-cormorant text-xs md:text-sm text-white/80 tracking-wide">
-                          {time.label}
-                        </div>
-                      </div>
-                    </motion.div>
-                  ))}
+                  <Countdown />
                 </motion.div>
               )}
             </motion.div>
@@ -456,33 +404,51 @@ export default function Hero({ guestData = null }: HeroProps) {
           />
         </motion.div>
       </motion.div>
-
-
-
-      {/* Elegant bottom fade */}
-      <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-black/20 to-transparent pointer-events-none" />
-      
-      {/* Scroll indicator */}
-      <motion.div 
-        className="absolute bottom-8 left-1/2 transform -translate-x-1/2"
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 4, duration: 1 }}
-      >
-        <motion.div
-          animate={{ y: [0, 10, 0] }}
-          transition={{ duration: 2, repeat: Infinity }}
-          className="w-6 h-10 border-2 border-white/50 rounded-full flex justify-center"
-        >
-          <motion.div
-            animate={{ y: [0, 12, 0] }}
-            transition={{ duration: 2, repeat: Infinity }}
-            className="w-1 h-3 bg-white/70 rounded-full mt-2"
-          />
-        </motion.div>
-      </motion.div>
     </section>
   )
 }
 
 
+
+// Wedding date: 27 Juli 2025 (WIB)
+const WEDDING_DATE = new Date("2025-07-27T00:00:00+07:00");
+
+/** Isolated so the per-second tick only re-renders the countdown, not the whole hero. */
+function Countdown() {
+  const [timeLeft, setTimeLeft] = useState(() => getTimeLeft(WEDDING_DATE, Date.now()));
+
+  useEffect(() => {
+    const tick = () => {
+      const next = getTimeLeft(WEDDING_DATE, Date.now());
+      setTimeLeft(next);
+      return next.done;
+    };
+    if (tick()) return;
+    const interval = setInterval(() => {
+      if (tick()) clearInterval(interval);
+    }, 1000);
+    return () => clearInterval(interval);
+  }, []);
+
+  return (
+    <>
+      {[
+        { label: "Hari", value: timeLeft.days },
+        { label: "Jam", value: timeLeft.hours },
+        { label: "Menit", value: timeLeft.minutes },
+        { label: "Detik", value: timeLeft.seconds },
+      ].map((time) => (
+        <motion.div key={time.label} className="text-center" whileHover={{ scale: 1.05 }}>
+          <div className="bg-white/10 backdrop-blur-sm border border-white/20 rounded-lg p-3 md:p-4 min-w-[60px] md:min-w-[80px]">
+            <div className="font-lucy-rose text-2xl md:text-3xl text-white font-normal">
+              {time.value.toString().padStart(2, "0")}
+            </div>
+            <div className="font-cormorant text-xs md:text-sm text-white/80 tracking-wide">
+              {time.label}
+            </div>
+          </div>
+        </motion.div>
+      ))}
+    </>
+  );
+}

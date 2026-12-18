@@ -2,6 +2,7 @@
 
 import { Heading2 } from '@/components/atoms/Typography'
 import { motion } from 'framer-motion'
+import Image from 'next/image'
 import { useState } from 'react'
 
 export default function Gallery() {
@@ -96,14 +97,25 @@ export default function Gallery() {
               transition={{ duration: 0.8, delay: index * 0.1 }}
               viewport={{ once: true }}
               onClick={() => setSelectedImage(image.id)}
+              role="button"
+              tabIndex={0}
+              aria-label={`Open photo: ${image.title}`}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  setSelectedImage(image.id)
+                }
+              }}
             >
               <div className="relative overflow-hidden rounded-3xl shadow-2xl hover:shadow-3xl transition-all duration-500 bg-white">
                 {/* Image Container */}
                 <div className="relative aspect-[4/5] overflow-hidden">
-                  <img
+                  <Image
                     src={image.src}
                     alt={image.title}
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                    fill
+                    sizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw"
+                    className="object-cover transition-transform duration-700 group-hover:scale-110"
                   />
                   
                   {/* Gradient Overlay */}
@@ -158,8 +170,8 @@ export default function Gallery() {
         >
           <div className="bg-white/90 backdrop-blur-md rounded-3xl p-8 lg:p-12 shadow-2xl border border-white/50 max-w-4xl mx-auto">
             <p className="font-cormorant text-2xl text-[#5B4B49] leading-relaxed mb-6">
-              "Every picture tells a story, every moment is a treasure. These memories have brought us to where we are today, 
-              and we can't wait to create new ones with all of you."
+              &ldquo;Every picture tells a story, every moment is a treasure. These memories have brought us to where we are today, 
+              and we can&apos;t wait to create new ones with all of you.&rdquo;
             </p>
             <div className="flex justify-center">
               <div className="w-20 h-1 bg-gradient-to-r from-[#C49A6C] to-[#B8885F] rounded-full" />
@@ -184,12 +196,17 @@ export default function Gallery() {
             exit={{ scale: 0.8, opacity: 0 }}
             onClick={(e) => e.stopPropagation()}
           >
-            <img
-              src={galleryImages.find(img => img.id === selectedImage)?.src}
-              alt={galleryImages.find(img => img.id === selectedImage)?.title}
-              className="w-full h-full object-cover"
+            <Image
+              src={galleryImages.find(img => img.id === selectedImage)?.src ?? ''}
+              alt={galleryImages.find(img => img.id === selectedImage)?.title ?? ''}
+              width={1200}
+              height={1500}
+              sizes="(min-width: 896px) 896px, 100vw"
+              className="w-full h-full max-h-[90vh] object-cover"
             />
             <button
+              type="button"
+              aria-label="Close photo"
               onClick={() => setSelectedImage(null)}
               className="absolute top-4 right-4 w-10 h-10 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center text-white hover:bg-white/30 transition-colors duration-300"
             >

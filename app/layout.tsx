@@ -27,13 +27,18 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://weddin.my.id"),
   title: "Nafa & Ali Wedding",
-  description: "The Wedding of Nafa & Ali - 2 Mei 2025",
+  description: "The Wedding of Nafa & Ali - 27 Juli 2025",
   openGraph: {
     title: "Nafa & Ali Wedding",
-    description: "Join us in celebrating our special day - 2 Mei 2025",
+    description: "Join us in celebrating our special day - 27 Juli 2025",
     type: "website",
+    locale: "id_ID",
+    url: "/",
+    images: [{ url: "/images/hero-bg.jpg", alt: "Nafa & Ali Wedding" }],
   },
+  alternates: { canonical: "/" },
 };
 
 export default function RootLayout({

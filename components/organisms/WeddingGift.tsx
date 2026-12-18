@@ -7,9 +7,14 @@ export default function WeddingGift() {
   const [copied, setCopied] = useState('')
 
   const copyToClipboard = (text: string, type: string) => {
-    navigator.clipboard.writeText(text)
-    setCopied(type)
-    setTimeout(() => setCopied(''), 2000)
+    if (!navigator.clipboard) return
+    navigator.clipboard
+      .writeText(text)
+      .then(() => {
+        setCopied(type)
+        setTimeout(() => setCopied(''), 2000)
+      })
+      .catch(() => setCopied(''))
   }
 
   const bankAccounts = [
@@ -167,7 +172,7 @@ export default function WeddingGift() {
         >
           <div className="bg-white rounded-3xl p-8 shadow-xl border border-gray-100">
             <p className="font-cormorant text-xl text-[#5B4B49] leading-relaxed italic">
-              "Terima kasih atas doa dan dukungan Anda untuk pernikahan kami"
+              &ldquo;Terima kasih atas doa dan dukungan Anda untuk pernikahan kami&rdquo;
             </p>
             <div className="flex justify-center mt-6">
               <div className="w-12 h-1 bg-[#C49A6C] rounded-full" />

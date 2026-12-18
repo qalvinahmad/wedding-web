@@ -1,4 +1,11 @@
-import GuestInvitation from '@/components/templates/GuestInvitation';
+import GuestInvitation from "@/components/templates/GuestInvitation";
+import { guestNameFromSlug } from "@/lib/guest";
+import type { Metadata } from "next";
+
+// Personalised invitation links should not be indexed by search engines.
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+};
 
 interface PageProps {
   params: Promise<{ code: string }>;
@@ -6,19 +13,5 @@ interface PageProps {
 
 export default async function InvitePage({ params }: PageProps) {
   const { code } = await params;
-  
-  // You can use the code to fetch guest data from a database
-  // For now, we'll decode it as a simple name
-  const guestData = {
-    name: decodeURIComponent(code.replace(/\+/g, ' ')),
-    // Add more guest-specific data as needed
-  };
-
-  return <GuestInvitation guestData={guestData} />;
-}
-
-
-export async function generateStaticParams() {
-  // Optional: Generate static paths for better performance
-  return [];
+  return <GuestInvitation guestData={{ name: guestNameFromSlug(code) }} />;
 }

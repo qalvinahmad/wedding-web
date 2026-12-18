@@ -2,18 +2,18 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useState } from 'react'
 
+const navigationItems = [
+  { href: '#home', label: 'Home', description: 'Welcome to our wedding' },
+  { href: '#love-story', label: 'Our Story', description: 'How we met and fell in love' },
+  { href: '#gallery', label: 'Gallery', description: 'Beautiful moments together' },
+  { href: '#dresscode', label: 'Dresscode', description: 'What to wear' },
+  { href: '#acara', label: 'Acara', description: 'Wedding ceremony details' },
+]
+
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const [activeSection, setActiveSection] = useState('')
-
-  const navigationItems = [
-    { href: '#home', label: 'Home', description: 'Welcome to our wedding' },
-    { href: '#love-story', label: 'Our Story', description: 'How we met and fell in love' },
-    { href: '#gallery', label: 'Gallery', description: 'Beautiful moments together' },
-    { href: '#dresscode', label: 'Dresscode', description: 'What to wear' },
-    { href: '#acara', label: 'Acara', description: 'Wedding ceremony details' },
-  ]
 
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     e.preventDefault()
@@ -153,7 +153,10 @@ className="relative px-6 py-3 rounded-2xl transition-all duration-300 cursor-poi
 
           {/* Mobile Menu Button */}
           <motion.button
+            type="button"
             className="lg:hidden relative p-2"
+            aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={isMenuOpen}
             onClick={() => setIsMenuOpen(!isMenuOpen)}
             whileTap={{ scale: 0.95 }}
           >
@@ -194,7 +197,7 @@ className="relative px-6 py-3 rounded-2xl transition-all duration-300 cursor-poi
                 className="pb-6 space-y-3"
                 variants={mobileMenuVariants}
               >
-                {navigationItems.map((item, index) => (
+                {navigationItems.map((item) => (
                   <motion.a
                     key={item.href}
                     href={item.href}
