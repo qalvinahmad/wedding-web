@@ -1,6 +1,7 @@
 'use client'
-import { AnimatePresence, motion } from 'framer-motion'
-import { useEffect, useState } from 'react'
+import { AnimatePresence, m } from 'framer-motion'
+import { MOUNT_ALL_EVENT } from '@/lib/sections'
+import { useEffect, useState, type CSSProperties } from 'react'
 
 const navigationItems = [
   { href: '#home', label: 'Home', description: 'Welcome to our wedding' },
@@ -9,6 +10,10 @@ const navigationItems = [
   { href: '#dresscode', label: 'Dresscode', description: 'What to wear' },
   { href: '#acara', label: 'Acara', description: 'Wedding ceremony details' },
 ]
+
+/** Custom properties for the CSS `.enter` animation (app/globals.css): starts before hydration. */
+const enterStyle = (y: number, delay: number) =>
+  ({ '--enter-y': `${y}px`, '--enter-delay': `${delay}s` }) as CSSProperties
 
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
@@ -19,11 +24,12 @@ export default function Header() {
     e.preventDefault()
     setIsMenuOpen(false)
     
-    // Smooth scroll to section
-    const element = document.querySelector(href)
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' })
-    }
+    // Mount every lazily loaded section first so the target's position is final,
+    // then smooth scroll to it.
+    window.dispatchEvent(new Event(MOUNT_ALL_EVENT))
+    window.setTimeout(() => {
+      document.querySelector(href)?.scrollIntoView({ behavior: 'smooth' })
+    }, 400)
   }
   useEffect(() => {
     const handleScroll = () => {
@@ -57,15 +63,13 @@ export default function Header() {
   }
 
   return (
-    <motion.header 
-      className={`fixed w-full top-0 z-50 transition-all duration-500 ${
+    <header
+      className={`enter fixed w-full top-0 z-50 transition-all duration-500 ${
         scrolled 
           ? 'bg-[#F8F5F2]/95 backdrop-blur-xl shadow-2xl border-b border-[#C49A6C]/20' 
           : 'bg-gradient-to-r from-[#F8F5F2]/80 via-[#F8F5F2]/85 to-[#F8F5F2]/80 backdrop-blur-md'
       }`}
-      initial={{ y: -100, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.8, ease: "easeOut" }}
+      style={enterStyle(-100, 0)}
     >
       {/* Elegant top border */}
       <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-[#C49A6C] to-transparent opacity-60" />
@@ -74,7 +78,7 @@ export default function Header() {
         <div className="flex items-center justify-between h-20 lg:h-24">
           
           {/* Luxury Logo */}
-          <motion.div 
+          <m.div 
             className="flex items-center space-x-4"
             whileHover={{ scale: 1.05 }}
             transition={{ type: "spring", stiffness: 400 }}
@@ -85,36 +89,30 @@ export default function Header() {
             </div>
             
             <div className="flex flex-col">
-              <motion.span 
-                className="font-lucy-rose text-2xl lg:text-3xl font-normal bg-gradient-to-r from-[#C49A6C] via-[#B8885F] to-[#5B4B49] bg-clip-text text-transparent"
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.3 }}
+              <span
+                className="enter font-lucy-rose text-2xl lg:text-3xl font-normal bg-gradient-to-r from-[#C49A6C] via-[#B8885F] to-[#5B4B49] bg-clip-text text-transparent"
+                style={enterStyle(10, 0.3)}
               >
                 Nafa & Ali
-              </motion.span>
-              <motion.span 
-                className="font-cormorant text-xs lg:text-sm text-[#5B4B49] font-medium tracking-wider"
-                initial={{ opacity: 0, y: 5 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.4 }}
+              </span>
+              <span
+                className="enter font-cormorant text-xs lg:text-sm text-[#5B4B49] font-medium tracking-wider"
+                style={enterStyle(5, 0.4)}
               >
                 Ahad, 27 JULI 2025
-              </motion.span>
+              </span>
             </div>
-          </motion.div>
+          </m.div>
 
           {/* Desktop Navigation */}
           <nav className="hidden lg:flex items-center space-x-6">
             {navigationItems.map((item, index) => (
-              <motion.div
+              <div
                 key={item.href}
-                className="relative group"
-                initial={{ opacity: 0, y: -20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.1 + 0.5 }}
+                className="enter relative group"
+                style={enterStyle(-20, index * 0.1 + 0.5)}
               >
-                <motion.a
+                <m.a
                   href={item.href}
                   onClick={(e) => handleClick(e, item.href)}
 className="relative px-6 py-3 rounded-2xl transition-all duration-300 cursor-pointer font-poppins font-medium text-[#5B4B49]"
@@ -129,7 +127,7 @@ className="relative px-6 py-3 rounded-2xl transition-all duration-300 cursor-poi
                   
                   {/* Active indicator */}
                   {activeSection === item.href.replace('#', '') && (
-                    <motion.div
+                    <m.div
                       className="absolute -bottom-1 left-1/2 w-8 h-1 bg-gradient-to-r from-[#C49A6C] to-[#B8885F] rounded-full shadow-sm"
                       layoutId="activeIndicator"
                       initial={{ scale: 0, opacity: 0 }}
@@ -139,20 +137,20 @@ className="relative px-6 py-3 rounded-2xl transition-all duration-300 cursor-poi
                   )}
                   
                   {/* Hover tooltip
-                  <motion.div
+                  <m.div
                     className="absolute -bottom-10 left-1/2 transform -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
                     initial={{ y: 10 }}
                     whileHover={{ y: 0 }}
                   > */}
 {/* 
-                  </motion.div> */}
-                </motion.a>
-              </motion.div>
+                  </m.div> */}
+                </m.a>
+              </div>
             ))}
           </nav>
 
           {/* Mobile Menu Button */}
-          <motion.button
+          <m.button
             type="button"
             className="lg:hidden relative p-2"
             aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
@@ -161,29 +159,29 @@ className="relative px-6 py-3 rounded-2xl transition-all duration-300 cursor-poi
             whileTap={{ scale: 0.95 }}
           >
             <div className="w-8 h-8 flex flex-col justify-center items-center space-y-1">
-              <motion.span 
+              <m.span 
                 className="block w-6 h-0.5 bg-gradient-to-r from-[#C49A6C] to-[#B8885F] rounded-full"
                 animate={isMenuOpen ? { rotate: 45, y: 6, scaleX: 1.2 } : { rotate: 0, y: 0, scaleX: 1 }}
                 transition={{ duration: 0.3 }}
               />
-              <motion.span 
+              <m.span 
                 className="block w-5 h-0.5 bg-gradient-to-r from-[#C49A6C] to-[#B8885F] rounded-full"
                 animate={isMenuOpen ? { opacity: 0, scaleX: 0 } : { opacity: 1, scaleX: 1 }}
                 transition={{ duration: 0.3 }}
               />
-              <motion.span 
+              <m.span 
                 className="block w-6 h-0.5 bg-gradient-to-r from-[#C49A6C] to-[#B8885F] rounded-full"
                 animate={isMenuOpen ? { rotate: -45, y: -6, scaleX: 1.2 } : { rotate: 0, y: 0, scaleX: 1 }}
                 transition={{ duration: 0.3 }}
               />
             </div>
-          </motion.button>
+          </m.button>
         </div>
 
         {/* Mobile Navigation */}
         <AnimatePresence>
           {isMenuOpen && (
-            <motion.div
+            <m.div
               className="lg:hidden overflow-hidden"
               variants={mobileMenuVariants}
               initial="closed"
@@ -193,12 +191,12 @@ className="relative px-6 py-3 rounded-2xl transition-all duration-300 cursor-poi
               {/* Elegant divider */}
               <div className="h-px bg-gradient-to-r from-transparent via-[#C49A6C]/50 to-transparent my-4" />
               
-              <motion.nav 
+              <m.nav 
                 className="pb-6 space-y-3"
                 variants={mobileMenuVariants}
               >
                 {navigationItems.map((item) => (
-                  <motion.a
+                  <m.a
                     key={item.href}
                     href={item.href}
                     onClick={(e) => handleClick(e, item.href)}
@@ -215,22 +213,22 @@ className="relative px-6 py-3 rounded-2xl transition-all duration-300 cursor-poi
 
           
                     {activeSection === item.href.replace('#', '') && (
-                      <motion.div
+                      <m.div
                         className="w-2 h-2 bg-gradient-to-r from-[#C49A6C] to-[#B8885F] rounded-full"
                         initial={{ scale: 0 }}
                         animate={{ scale: 1 }}
                         transition={{ delay: 0.2 }}
                       />
                     )}
-                  </motion.a>
+                  </m.a>
                 ))}
-              </motion.nav>
+              </m.nav>
               
               {/* Mobile decorative element */}
               <div className="flex justify-center pb-4">
                 <div className="flex space-x-2">
                   {[...Array(3)].map((_, i) => (
-                    <motion.div
+                    <m.div
                       key={i}
                       className="w-2 h-2 bg-gradient-to-r from-[#C49A6C] to-[#B8885F] rounded-full"
                       animate={{ opacity: [0.3, 1, 0.3] }}
@@ -239,13 +237,13 @@ className="relative px-6 py-3 rounded-2xl transition-all duration-300 cursor-poi
                   ))}
                 </div>
               </div>
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
       </div>
       
       {/* Elegant bottom shadow */}
       <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#C49A6C]/30 to-transparent" />
-    </motion.header>
+    </header>
   )
 }

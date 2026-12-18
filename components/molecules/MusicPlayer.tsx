@@ -1,5 +1,5 @@
 'use client'
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import { useEffect, useRef, useState } from 'react'
 
 export default function MusicPlayer() {
@@ -46,13 +46,13 @@ export default function MusicPlayer() {
   }
 
   return (
-    <motion.div
+    <m.div
       className="fixed bottom-6 right-6 z-50"
       initial={{ scale: 0, opacity: 0 }}
       animate={{ scale: 1, opacity: 1 }}
       transition={{ delay: 2, duration: 0.5 }}
     >
-      <motion.button
+      <m.button
         type="button"
         onClick={togglePlay}
         aria-label={isPlaying ? 'Pause music' : 'Play music'}
@@ -70,7 +70,7 @@ export default function MusicPlayer() {
             <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clipRule="evenodd" />
           </svg>
         )}
-      </motion.button>
+      </m.button>
       
       <audio
         ref={audioRef}
@@ -80,7 +80,7 @@ export default function MusicPlayer() {
         <source src="/music/redwims-sparkle.mp3" type="audio/mpeg" />
         Your browser does not support the audio element.
       </audio>
-    </motion.div>
+    </m.div>
   )
 }
 

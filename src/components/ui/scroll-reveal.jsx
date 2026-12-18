@@ -1,8 +1,17 @@
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useEffect, useMemo, useRef } from 'react';
 
-gsap.registerPlugin(ScrollTrigger);
+// GSAP is only needed once a reveal is on screen and motion is allowed, so it is loaded
+// on demand (shared by every ScrollReveal instance).
+let gsapPromise = null;
+const loadGsap = () => {
+  gsapPromise ??= Promise.all([import('gsap'), import('gsap/ScrollTrigger')]).then(
+    ([{ gsap }, { ScrollTrigger }]) => {
+      gsap.registerPlugin(ScrollTrigger);
+      return gsap;
+    }
+  );
+  return gsapPromise;
+};
 
 const ScrollReveal = ({
   children,
@@ -40,52 +49,38 @@ const ScrollReveal = ({
         ? scrollContainerRef.current
         : window;
 
-    // Scope every tween/trigger to this instance so cleanup only reverts our own.
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        el,
-        { transformOrigin: '0% 50%', rotate: baseRotation },
-        {
-          ease: 'none',
-          rotate: 0,
-          scrollTrigger: {
-            trigger: el,
-            scroller,
-            start: 'top bottom',
-            end: rotationEnd,
-            scrub: true,
-          },
-        }
-      );
-
-      const wordElements = el.querySelectorAll('.word');
-
-      // Words stay fully opaque so the text always keeps its colour contrast
-      // (WCAG 1.4.3); the reveal comes from a small lift plus the optional blur.
-      gsap.fromTo(
-        wordElements,
-        { y: 8 },
-        {
-          ease: 'none',
-          y: 0,
-          stagger: 0.05,
-          scrollTrigger: {
-            trigger: el,
-            scroller,
-            start: 'top bottom-=20%',
-            end: wordAnimationEnd,
-            scrub: true,
-          },
-        }
-      );
-
-      if (enableBlur) {
+    let cancelled = false;
+    let ctx = null;
+    loadGsap().then((gsap) => {
+      if (cancelled) return;
+      // Scope every tween/trigger to this instance so cleanup only reverts our own.
+      ctx = gsap.context(() => {
         gsap.fromTo(
-          wordElements,
-          { filter: `blur(${blurStrength}px)` },
+          el,
+          { transformOrigin: '0% 50%', rotate: baseRotation },
           {
             ease: 'none',
-            filter: 'blur(0px)',
+            rotate: 0,
+            scrollTrigger: {
+              trigger: el,
+              scroller,
+              start: 'top bottom',
+              end: rotationEnd,
+              scrub: true,
+            },
+          }
+        );
+
+        const wordElements = el.querySelectorAll('.word');
+
+        // Words stay fully opaque so the text always keeps its colour contrast
+        // (WCAG 1.4.3); the reveal comes from a small lift plus the optional blur.
+        gsap.fromTo(
+          wordElements,
+          { y: 8 },
+          {
+            ease: 'none',
+            y: 0,
             stagger: 0.05,
             scrollTrigger: {
               trigger: el,
@@ -96,10 +91,32 @@ const ScrollReveal = ({
             },
           }
         );
-      }
-    }, el);
 
-    return () => ctx.revert();
+        if (enableBlur) {
+          gsap.fromTo(
+            wordElements,
+            { filter: `blur(${blurStrength}px)` },
+            {
+              ease: 'none',
+              filter: 'blur(0px)',
+              stagger: 0.05,
+              scrollTrigger: {
+                trigger: el,
+                scroller,
+                start: 'top bottom-=20%',
+                end: wordAnimationEnd,
+                scrub: true,
+              },
+            }
+          );
+        }
+      }, el);
+    });
+
+    return () => {
+      cancelled = true;
+      ctx?.revert();
+    };
   }, [scrollContainerRef, enableBlur, baseRotation, rotationEnd, wordAnimationEnd, blurStrength]);
 
   return (

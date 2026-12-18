@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Poppins } from "next/font/google";
+import { Cormorant_Garamond, Poppins } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 
@@ -11,8 +11,10 @@ const lucyRose = localFont({
   weight: "400",
 });
 
-const cormorant = localFont({
-  src: "../public/font/CormorantGaramond-Regular.ttf",
+// Cormorant Garamond via next/font/google: self-hosted at build time and subset to Latin
+// (the full TTF we used to ship was 650 KB and blocked the first paint).
+const cormorant = Cormorant_Garamond({
+  subsets: ["latin"],
   variable: "--font-cormorant",
   display: "swap",
   weight: "400",
@@ -23,7 +25,10 @@ const poppins = Poppins({
   subsets: ["latin"],
   variable: "--font-poppins",
   display: "swap",
-  weight: ["300", "400", "500", "600", "700"],
+  // Only the weights the UI uses (font-medium, font-semibold); not needed for the
+  // first paint, so it is not preloaded.
+  weight: ["500", "600"],
+  preload: false,
 });
 
 export const metadata: Metadata = {

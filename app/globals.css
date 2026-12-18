@@ -422,3 +422,52 @@
   scrollbar-width: thin;
   scrollbar-color: #5B4B49 rgba(91, 75, 73, 0.1);
 }
+
+/*
+ * CSS entrance animations for the header and hero. They start from the server-rendered
+ * HTML, without waiting for JavaScript, so the invitation is painted (and counts as the
+ * Largest Contentful Paint) as soon as the page arrives. They start at an opacity of
+ * 0.01 rather than 0 because browsers never report a paint of fully transparent text.
+ * Tune per element with the --enter-* custom properties.
+ */
+@keyframes enter {
+  from {
+    opacity: 0.01;
+    transform: translate3d(var(--enter-x, 0), var(--enter-y, 0), 0) scale(var(--enter-scale, 1));
+  }
+}
+
+.enter {
+  animation: enter var(--enter-duration, 0.8s) var(--enter-ease, ease-out) var(--enter-delay, 0s) both;
+}
+
+/* Word-by-word blur-in, the CSS twin of src/components/ui/blur-text.jsx. */
+@keyframes blur-word {
+  0% {
+    opacity: 0.01;
+    filter: blur(10px);
+    transform: translate3d(0, var(--blur-from-y, -50px), 0);
+  }
+  50% {
+    opacity: 0.5;
+    filter: blur(5px);
+    transform: translate3d(0, var(--blur-mid-y, 5px), 0);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+}
+
+.blur-word {
+  display: inline-block;
+  animation: blur-word 0.7s linear var(--blur-delay, 0s) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enter,
+  .blur-word {
+    animation: none;
+  }
+}

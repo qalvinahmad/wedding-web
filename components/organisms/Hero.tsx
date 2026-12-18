@@ -1,12 +1,58 @@
 "use client";
 
+import type confettiLibType from "canvas-confetti";
 import BlurText from "@/src/components/ui/blur-text";
-import confetti from "canvas-confetti";
-import { AnimatePresence, motion } from "framer-motion";
+import BlurTextCss from "@/src/components/ui/blur-text-css";
+import { AnimatePresence, m } from "framer-motion";
 import Image from "next/image";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import heroBg from "@/public/images/hero-bg.jpg";
 import { getTimeLeft } from "@/lib/countdown";
+
+/** Inline custom properties for the CSS `.enter` animation (see app/globals.css). */
+function enterStyle({ x = 0, y = 0, scale = 1, duration = 0.8, delay = 0 }: {
+  x?: number; y?: number; scale?: number; duration?: number; delay?: number;
+}): CSSProperties {
+  return {
+    "--enter-x": `${x}px`,
+    "--enter-y": `${y}px`,
+    "--enter-scale": scale,
+    "--enter-duration": `${duration}s`,
+    "--enter-delay": `${delay}s`,
+  } as CSSProperties;
+}
+
+/**
+ * canvas-confetti is only needed for the celebration bursts, so it is loaded on demand and
+ * drawn from a Web Worker (OffscreenCanvas), keeping the main thread free while the page
+ * is still starting up. The canvas mirrors the one the library creates by default.
+ */
+type ConfettiInstance = confettiLibType.CreateTypes & { shapeFromPath: typeof confettiLibType.shapeFromPath };
+let confettiInstance: Promise<ConfettiInstance> | null = null;
+const loadConfetti = () => {
+  confettiInstance ??= import("canvas-confetti").then(({ default: confettiLib }) => {
+    const canvas = document.createElement("canvas");
+    canvas.setAttribute("aria-hidden", "true");
+    Object.assign(canvas.style, {
+      position: "fixed",
+      top: "0",
+      left: "0",
+      width: "100%",
+      height: "100%",
+      pointerEvents: "none",
+      zIndex: "100",
+    });
+    document.body.appendChild(canvas);
+    const instance = confettiLib.create(canvas, {
+      resize: true,
+      useWorker: true,
+      disableForReducedMotion: true,
+    });
+    // shapeFromPath needs Path2D on the main thread; keep it reachable from the instance.
+    return Object.assign(instance, { shapeFromPath: confettiLib.shapeFromPath });
+  });
+  return confettiInstance;
+};
 
 type GuestData = {
   name: string;
@@ -39,7 +85,8 @@ export default function Hero({ guestData = null }: HeroProps) {
     if (!isClient) return;
     
     // Elegant confetti animation - updated colors
-    const triggerConfetti = () => {
+    const triggerConfetti = async () => {
+      const confetti = await loadConfetti();
       const scalar = 2;
       const heart = confetti.shapeFromPath({
         path: "M12,21.35l-1.45-1.32C5.4,15.36,2,12.28,2,8.5 C2,5.42,4.42,3,7.5,3c1.74,0,3.41,0.81,4.5,2.09C13.09,3.81,14.76,3,16.5,3 C19.58,3,22,5.42,22,8.5c0,3.78-3.4,6.86-8.55,11.54L12,21.35z",
@@ -79,7 +126,7 @@ export default function Hero({ guestData = null }: HeroProps) {
       });
     };
 
-    const timer = setTimeout(triggerConfetti, 1000);
+    const timer = setTimeout(() => void triggerConfetti(), 1000);
     return () => clearTimeout(timer);
   }, [isClient]);
 
@@ -87,7 +134,8 @@ export default function Hero({ guestData = null }: HeroProps) {
     setIsInvitationOpen(true);
     
     // Luxury celebration effect - updated colors
-    const celebrate = () => {
+    const celebrate = async () => {
+      const confetti = await loadConfetti();
       const colors = ["#C49A6C", "#F8F5F2", "#B8885F", "#A67752"];
       
       // Left side burst
@@ -124,7 +172,7 @@ export default function Hero({ guestData = null }: HeroProps) {
       });
     };
 
-    celebrate();
+    void celebrate();
     setTimeout(() => {
       // Scroll to next section
       const nextSection = document.querySelector('#love-story');
@@ -186,11 +234,9 @@ export default function Hero({ guestData = null }: HeroProps) {
         <div className="max-w-4xl mx-auto text-center">
           
           {/* Elegant border frame */}
-          <motion.div 
-            className="relative p-8 md:p-12"
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 1, delay: 0.5 }}
+          <div
+            className="relative p-8 md:p-12 enter"
+            style={enterStyle({ scale: 0.9, duration: 1, delay: 0.5 })}
           >
             {/* Decorative corners - updated colors */}
             <div className="absolute top-0 left-0 w-16 h-16 border-l-2 border-t-2 border-[#C49A6C]/60" />
@@ -199,12 +245,7 @@ export default function Hero({ guestData = null }: HeroProps) {
             <div className="absolute bottom-0 right-0 w-16 h-16 border-r-2 border-b-2 border-[#C49A6C]/60" />
 
             {/* Wedding Announcement */}
-            <motion.div 
-              className="mb-8 pt-16"
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.8 }}
-            >
+            <div className="mb-8 pt-16 enter" style={enterStyle({ y: 30, delay: 0.8 })}>
               <div className="flex items-center justify-center mb-4">
                 <div className="h-px bg-gradient-to-r from-transparent via-[#C49A6C] to-transparent w-10 sm:w-32 shrink-0" />
                 <span className="font-cormorant text-[#C49A6C] mx-4 text-sm tracking-[0.3em] uppercase">
@@ -213,29 +254,18 @@ export default function Hero({ guestData = null }: HeroProps) {
                 <div className="h-px bg-gradient-to-r from-transparent via-[#C49A6C] to-transparent w-10 sm:w-32 shrink-0" />
               </div>
 
-            </motion.div>
+            </div>
 
             {/* Couple Names - Main Focus */}
-            <motion.div 
-              className="mb-12"
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 1, delay: 1.2 }}
-            >
-              <BlurText 
+            <div className="mb-12 enter" style={enterStyle({ scale: 0.8, duration: 1, delay: 1.2 })}>
+              <BlurTextCss
                 text="Nafa & Ali"
                 className="justify-center font-lucy-rose text-5xl sm:text-6xl md:text-8xl font-normal text-white drop-shadow-2xl tracking-wide"
                 delay={150}
-                animateBy="words"
-                direction="top" animationFrom={undefined} animationTo={undefined} onAnimationComplete={undefined}              />
+              />
               
               {/* Elegant flourish - updated colors */}
-              <motion.div 
-                className="flex justify-center mt-6 mb-8"
-                initial={{ opacity: 0, scale: 0 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.8, delay: 1.8 }}
-              >
+              <div className="flex justify-center mt-6 mb-8 enter" style={enterStyle({ scale: 0, delay: 1.8 })}>
                 <svg width="200" height="40" viewBox="0 0 200 40" className="text-[#C49A6C]">
                   <path 
                     d="M10 20 Q50 5 100 20 Q150 35 190 20" 
@@ -248,40 +278,33 @@ export default function Hero({ guestData = null }: HeroProps) {
                   <circle cx="30" cy="15" r="1.5" fill="currentColor" className="opacity-70" />
                   <circle cx="170" cy="25" r="1.5" fill="currentColor" className="opacity-70" />
                 </svg>
-              </motion.div>
-            </motion.div>
+              </div>
+            </div>
 
             {/* Date & Time */}
-            <motion.div 
-              className="mb-12"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 2 }}
-            >
-              <BlurText 
+            <div className="mb-12 enter" style={enterStyle({ y: 20, delay: 2 })}>
+              <BlurTextCss
                 text="Sunday, July 27th, 2025"
                 className="justify-center font-cormorant text-white/90 text-xl md:text-2xl font-light tracking-wider mb-4"
                 delay={200}
-                animateBy="words"
-                direction="top" animationFrom={undefined} animationTo={undefined} onAnimationComplete={undefined}              />
+              />
               
               {/* Real-time Countdown Timer */}
-              {isClient && (
-                <motion.div 
-                  className="flex justify-center space-x-4 md:space-x-6 mb-8"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: 2.5 }}
-                >
-                  <Countdown />
-                </motion.div>
-              )}
-            </motion.div>
+              {/* Rendered on the server too, so the hero does not shift when it hydrates. */}
+              <m.div
+                className="flex justify-center space-x-4 md:space-x-6 mb-8"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 2.5 }}
+              >
+                <Countdown />
+              </m.div>
+            </div>
 
             {/* Invitation Card */}
             <AnimatePresence>
               {!isInvitationOpen ? (
-                <motion.div 
+                <m.div 
                   className="max-w-md mx-auto"
                   initial={{ opacity: 0, y: 30 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -315,7 +338,7 @@ export default function Hero({ guestData = null }: HeroProps) {
                       </p>
                     </div>
 
-                    <motion.button 
+                    <m.button 
                       onClick={handleOpenInvitation}
                       className="w-full bg-gradient-to-r from-[#C49A6C] via-[#B8885F] to-[#C49A6C] text-white font-poppins font-semibold py-4 px-8 rounded-xl shadow-lg hover:shadow-xl transform transition-all duration-300 hover:scale-105 active:scale-95 border border-[#C49A6C]/20"
                       whileHover={{ 
@@ -326,7 +349,7 @@ export default function Hero({ guestData = null }: HeroProps) {
                     >
                       <span className="flex items-center justify-center space-x-2">
                         <span>Open Our Invitation</span>
-                        <motion.svg 
+                        <m.svg 
                           xmlns="http://www.w3.org/2000/svg" 
                           className="h-5 w-5" 
                           fill="none" 
@@ -337,13 +360,13 @@ export default function Hero({ guestData = null }: HeroProps) {
                           transition={{ duration: 1.5, repeat: Infinity }}
                         >
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </motion.svg>
+                        </m.svg>
                       </span>
-                    </motion.button>
+                    </m.button>
                   </div>
-                </motion.div>
+                </m.div>
               ) : (
-                <motion.div 
+                <m.div 
                   className="max-w-lg mx-auto"
                   initial={{ opacity: 0, scale: 0.8 }}
                   animate={{ opacity: 1, scale: 1 }}
@@ -351,7 +374,7 @@ export default function Hero({ guestData = null }: HeroProps) {
                 >
                   <div className="bg-gradient-to-br from-emerald-50/95 to-green-50/85 backdrop-blur-md rounded-2xl p-6 md:p-8 border border-emerald-200/50 shadow-2xl">
                     <div className="text-center">
-                      <motion.div
+                      <m.div
                         initial={{ scale: 0 }}
                         animate={{ scale: 1 }}
                         transition={{ delay: 0.3, type: "spring", stiffness: 200 }}
@@ -360,25 +383,25 @@ export default function Hero({ guestData = null }: HeroProps) {
                         <svg className="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
                           <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                         </svg>
-                      </motion.div>
+                      </m.div>
                       <h3 className="font-lucy-rose text-2xl text-gray-800 mb-2">Thank You!</h3>
                       <p className="font-cormorant text-gray-700 text-base mb-4">
                         Your presence will make our day complete
                       </p>
-                      <motion.p 
+                      <m.p 
                         className="font-cormorant text-gray-600 text-sm"
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         transition={{ delay: 1 }}
                       >
                         Continue scrolling to discover our story...
-                      </motion.p>
+                      </m.p>
                     </div>
                   </div>
-                </motion.div>
+                </m.div>
               )}
             </AnimatePresence>
-          </motion.div>
+          </div>
         </div>
       </div>
 
@@ -386,24 +409,24 @@ export default function Hero({ guestData = null }: HeroProps) {
       <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-black/20 to-transparent pointer-events-none" />
       
       {/* Scroll indicator */}
-      <motion.div 
+      <m.div 
         className="absolute bottom-8 left-1/2 transform -translate-x-1/2"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 4, duration: 1 }}
       >
-        <motion.div
+        <m.div
           animate={{ y: [0, 10, 0] }}
           transition={{ duration: 2, repeat: Infinity }}
           className="w-6 h-10 border-2 border-white/50 rounded-full flex justify-center"
         >
-          <motion.div
+          <m.div
             animate={{ y: [0, 12, 0] }}
             transition={{ duration: 2, repeat: Infinity }}
             className="w-1 h-3 bg-white/70 rounded-full mt-2"
           />
-        </motion.div>
-      </motion.div>
+        </m.div>
+      </m.div>
     </section>
   )
 }
@@ -438,16 +461,17 @@ function Countdown() {
         { label: "Menit", value: timeLeft.minutes },
         { label: "Detik", value: timeLeft.seconds },
       ].map((time) => (
-        <motion.div key={time.label} className="text-center" whileHover={{ scale: 1.05 }}>
+        <m.div key={time.label} className="text-center" whileHover={{ scale: 1.05 }}>
           <div className="bg-white/10 backdrop-blur-sm border border-white/20 rounded-lg p-3 md:p-4 min-w-[60px] md:min-w-[80px]">
-            <div className="font-lucy-rose text-2xl md:text-3xl text-white font-normal">
+            {/* Server and browser clocks can differ by a second at hydration. */}
+            <div className="font-lucy-rose text-2xl md:text-3xl text-white font-normal" suppressHydrationWarning>
               {time.value.toString().padStart(2, "0")}
             </div>
             <div className="font-cormorant text-xs md:text-sm text-white/80 tracking-wide">
               {time.label}
             </div>
           </div>
-        </motion.div>
+        </m.div>
       ))}
     </>
   );
