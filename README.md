@@ -7,6 +7,25 @@ and Framer Motion. Each guest can receive a personalised link that greets them b
 
 **Live site:** https://weddin.my.id
 
+## Showcase
+
+![Walkthrough of the invitation](docs/showcase/promo.gif)
+
+| | | |
+|:-:|:-:|:-:|
+| ![Hero with countdown](docs/showcase/preview-1.png) | ![Personalised invitation](docs/showcase/preview-2.png) | ![Love story timeline](docs/showcase/preview-3.png) |
+| Hero, countdown and invitation card | Personalised link (`/<guest-name>`) | Love story timeline |
+| ![Bride and groom](docs/showcase/preview-4.png) | ![Event details](docs/showcase/preview-5.png) | ![Wedding gift](docs/showcase/preview-6.png) |
+| Bride & groom introduction | Akad & Resepsi details | Wedding gift (copy account number) |
+
+More screenshots (desktop 1440×900 and mobile 390×844) are in
+[`docs/showcase/screenshots/`](docs/showcase/screenshots/).
+
+> Privacy note: the images were captured from the real production build, but every personal
+> detail was swapped at capture time for fictional placeholders (couple "Ayu & Bima", parents
+> "Bapak Fulan / Ibu Fulanah", sample guest names) and the stock photos were replaced by neutral
+> placeholders. The app's own content was not changed.
+
 ## Features
 
 - **Animated hero** with the couple's names, wedding date, a live countdown timer and a
