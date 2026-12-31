@@ -86,3 +86,9 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 - [Documentation](docs/README.md): features, platforms and how to try it
 - [Changelog](CHANGELOG.md): what changed and when
+
+## License
+
+The code is available under the [MIT License](LICENSE).
+
+The license does not cover third-party files in this repository: the song in `public/music`, the fonts in `public/font`, and the photos. The Lucy Rose font is a personal-use version. Replace these files with your own before you reuse the project.
