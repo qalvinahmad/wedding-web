@@ -1,6 +1,19 @@
+<p align="center"><img src="assets/icon.png" width="96" alt="Mywedding icon" /></p>
+
 # Wedding Website
 
 This is a wedding website built with [Next.js](https://nextjs.org), [Tailwind CSS](https://tailwindcss.com), following atomic design principles.
+
+**[Live demo](https://weddin.my.id)**
+
+## Preview
+
+| | | |
+|---|---|---|
+| <img src="assets/previews/preview-1.png" alt="Mywedding preview 1" /> | <img src="assets/previews/preview-2.png" alt="Mywedding preview 2" /> | <img src="assets/previews/preview-3.png" alt="Mywedding preview 3" /> |
+| <img src="assets/previews/preview-4.png" alt="Mywedding preview 4" /> | <img src="assets/previews/preview-5.png" alt="Mywedding preview 5" /> | <img src="assets/previews/preview-6.png" alt="Mywedding preview 6" /> |
+
+[Watch the promo video](https://drive.google.com/file/d/1Pc6Tc0LTCkdUi6znMKVcltdkGWyypKRo/view)
 
 ## Tech Stack
 
@@ -61,3 +74,15 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 - **Organisms**: Header, footer, hero sections
 - **Templates**: Page layouts
 - **Pages**: Complete pages combining all levels
+
+## How it works
+
+1. The invitation is a Next.js page built from small parts: buttons and text, then cards, then full sections such as the couple, the event and the gallery.
+2. A guest opens a personal link. The name in the link is shown on the invitation.
+3. The guest manager can read a guest list from a Google Sheet and create an invitation code for each guest.
+4. Music, gallery and event details are sections on the same page.
+
+## Documentation
+
+- [Documentation](docs/README.md): features, platforms and how to try it
+- [Changelog](CHANGELOG.md): what changed and when
