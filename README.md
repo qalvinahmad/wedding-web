@@ -4,7 +4,7 @@
 
 This is a wedding website built with [Next.js](https://nextjs.org), [Tailwind CSS](https://tailwindcss.com), following atomic design principles.
 
-**[Live demo](https://weddin.my.id)**
+**[Live demo](https://wedding-web-murex.vercel.app)**
 
 ## Preview
 

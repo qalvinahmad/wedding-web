@@ -11,7 +11,7 @@ Mywedding is a personalised digital wedding invitation website. Each guest opens
 
 ## Try it
 
-- Open the [live demo](https://weddin.my.id) in a browser.
+- Open the [live demo](https://wedding-web-murex.vercel.app) in a browser.
 - To install it yourself, follow the steps in the [README](../README.md).
 - Watch the [promo video](https://drive.google.com/file/d/1Pc6Tc0LTCkdUi6znMKVcltdkGWyypKRo/view).
 - See the screenshots in the [README](../README.md).
